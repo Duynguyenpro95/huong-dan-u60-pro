@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUY NGUYÊN · Sổ tay Setup &amp; Về zin ZTE U60 Pro (MU5250)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --brand: #f59e0b;
+      --green: #34d399;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --tip-bg: #064e3b;
+      --tip-border: #10b981;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #172554 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      text-transform: uppercase;
+    }
+    .brand-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 { color: var(--accent); margin: 0 0 6px; font-size: 1.75rem; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.96rem; }
+    h2 {
+      color: #7dd3fc;
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    h3 { color: #bae6fd; margin: 16px 0 8px; font-size: 1.03rem; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .nav a {
+      text-decoration: none;
+      color: #f8fafc;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .nav a:hover { border-color: var(--accent); color: var(--accent); }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-feat { background: #1e3a8a; color: #bfdbfe; }
+    .tag-setup { background: #064e3b; color: #6ee7b7; }
+    .tag-stock { background: #4c1d95; color: #ddd6fe; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .info-grid, .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .info-item, .feat-item {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .info-label { font-size: 0.78rem; color: var(--muted); display: block; }
+    .info-val { font-weight: 600; color: #f8fafc; word-break: break-all; font-size: 0.92rem; }
+    .feat-title { font-weight: 700; color: var(--accent); margin-bottom: 4px; font-size: 0.96rem; }
+    .feat-desc { font-size: 0.88rem; color: #cbd5e1; margin: 0; }
+    .warn {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: #fde68a;
+    }
+    .tip {
+      background: var(--tip-bg);
+      border-left: 4px solid var(--tip-border);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: #d1fae5;
+    }
+    .cmd-wrap { position: relative; margin: 10px 0; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 84px 12px 14px;
+      overflow-x: auto;
+      margin: 0;
+      color: #a5f3fc;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.9rem;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #0369a1; }
+    ol, ul { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 7px; }
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      color: #7dd3fc;
+      font-size: 0.9em;
+    }
+    a.ext { color: var(--accent); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand-bar">
+      <div>
+        <div class="brand-name">DUY NGUYÊN</div>
+        <div style="font-size:0.85rem;color:#cbd5e1;">Giải pháp tối ưu &amp; làm chủ bộ phát 5G ZTE U60 Pro</div>
+      </div>
+      <div class="brand-badge">ZTE U60 Pro (MU5250) · VPN &amp; Pro Tools</div>
+    </div>
+
+    <h1>Sổ tay Setup ZTE U60Pro Manager &amp; Về zin ZTE U60 Pro</h1>
+    <p class="subtitle">Hướng dẫn cài đặt trọn bộ công cụ mở rộng, nhập link Sub VPN chạy mượt trên ZTE U60 Pro và quy trình đưa máy về zin 100%.</p>
+
+    <div class="nav">
+      <a href="#features">Tính năng nổi bật</a>
+      <a href="#info">Thông tin máy</a>
+      <a href="#setup-1">Phần A: Setup từ đầu</a>
+      <a href="#setup-vpn">Nhập Sub VPN</a>
+      <a href="#stock">Phần B: Xóa sạch về zin 100%</a>
+    </div>
+
+    <!-- TÍNH NĂNG NỔI BẬT -->
+    <div class="card" id="features">
+      <span class="section-tag tag-feat">Điểm nhấn nâng cấp</span>
+      <h2>ZTE U60 Pro làm được gì sau khi cài bộ công cụ này?</h2>
+      <div class="tip">
+        <strong>Chạy VPN cực kỳ ổn định trực tiếp trên cục phát:</strong> ZTE U60 Pro chạy nhân <strong>Mihomo</strong> rất tốt, phát riêng mạng Wi-Fi <code>ZTE-VPN</code> có <em>kill-switch</em> chống rò IP, chia sẻ VPN cho mọi thiết bị (điện thoại, laptop, Smart TV, máy chơi game) mà vẫn giữ nguyên Wi-Fi chính đi mạng bình thường.
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <div class="feat-title">1. Nhập Link Sub VPN &amp; đa giao thức</div>
+          <p class="feat-desc">Hỗ trợ nhập trực tiếp <strong>link Subscription (Sub VPN)</strong> tự đồng bộ danh sách server hoặc link lẻ (VLESS TCP/WebSocket/gRPC/XHTTP/REALITY, IKEv2, AWG). Quản lý tới 32 profile, chọn hoặc xóa hàng loạt.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-title">2. Điều khiển ngay trên màn hình modem</div>
+          <p class="feat-desc">Mục <strong>Launcher</strong> thêm trang <em>VPN</em>, <em>eSIM</em> và <em>Thông tin modem</em> (tới 12 chỉ số) lên màn hình cảm ứng: bật/tắt Wi-Fi VPN và đổi server VPN chỉ bằng một chạm.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-title">3. Chỉnh IPv4 TTL (Vượt bóp chia sẻ)</div>
+          <p class="feat-desc">Ép chính xác TTL đi ra (ví dụ <code>64</code>) và cộng thêm TTL đi vào (<code>+N</code>), giữ nguyên hiệu lực sau khi khởi động lại modem.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-title">4. Web Dashboard quản trị riêng (:8080)</div>
+          <p class="feat-desc">Giao diện web trực quan xem chi tiết sóng LTE/5G, SIM, trạng thái phần cứng, quản lý và chuyển đổi profile VPN từ điện thoại/máy tính.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-title">5. Quản lý eSIM vật lý (eUICC)</div>
+          <p class="feat-desc">Đọc, nạp profile eSIM qua mã QR/LPA hoặc SM-DP+, đổi tên Unicode, chuyển đổi và xóa profile cho thẻ eUICC vật lý.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-title">6. Backup, IMEI &amp; Kho ứng dụng opkg</div>
+          <p class="feat-desc">Sao lưu NV550/EFS hoặc full eMMC, thao tác IMEI an toàn, cài thêm tiện ích Linux (<code>htop</code>, <code>opkg</code> OpenWrt 23.05.4) và truy cập SSH root toàn quyền.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="info">
+      <h2>Thông tin thiết bị &amp; công cụ</h2>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">Thiết bị</span><span class="info-val">ZTE U60 Pro (MU5250)</span></div>
+        <div class="info-item"><span class="info-label">Firmware đã kiểm tra</span><span class="info-val">BD_FLYMODEMMU5250V1.0.0B27</span></div>
+        <div class="info-item"><span class="info-label">Trang web gốc / Agent</span><span class="info-val">192.168.0.1 (Agent :8080)</span></div>
+        <div class="info-item"><span class="info-label">SSH trên modem</span><span class="info-val">root@192.168.0.1 : 2222</span></div>
+        <div class="info-item"><span class="info-label">File SSH Private Key</span><span class="info-val">%LOCALAPPDATA%\ZTE IMEI Studio\SSH\id_ed25519</span></div>
+        <div class="info-item"><span class="info-label">Trang tải Manager</span><span class="info-val"><a class="ext" href="https://github.com/SadykovIV/ZTE_U60Pro/releases" target="_blank" rel="noopener">SadykovIV/ZTE_U60Pro Releases</a></span></div>
+      </div>
+    </div>
+
+    <!-- PHẦN A: SETUP TỪ ĐẦU -->
+    <div class="card" id="setup-1">
+      <span class="section-tag tag-setup">Phần A · Cài đặt từ đầu</span>
+      <h2>Bước 1: Tải app &amp; chuẩn bị kết nối trên Windows</h2>
+      <ol>
+        <li>Tải bản <strong>Windows x64 portable</strong> mới nhất từ <a class="ext" href="https://github.com/SadykovIV/ZTE_U60Pro/releases" target="_blank" rel="noopener">GitHub Releases</a>.</li>
+        <li>Giải nén <strong>toàn bộ</strong> file ZIP vào một thư mục — bắt buộc giữ thư mục <code>Resources</code> nằm cùng cấp với file <code>.exe</code>.</li>
+        <li>Cắm cáp USB có truyền dữ liệu từ ZTE U60 Pro vào máy tính.</li>
+        <li>Kiểm tra <strong>Device Manager → Network adapters</strong>: nếu thấy <code>Remote NDIS Compatible Device</code> bị tắt (Disable), chuột phải chọn <strong>Enable device</strong>.</li>
+        <li><strong>Mẹo giữ Internet dây LAN khi cắm U60 Pro (tránh mất mạng nếu SIM U60 không có data):</strong>
+          <ul>
+            <li>Nhấn <code>Win + R</code>, gõ <code>ncpa.cpl</code> rồi Enter.</li>
+            <li>Chuột phải vào <code>Remote NDIS Compatible Device</code> → <strong>Properties</strong> → <strong>Internet Protocol Version 4 (TCP/IPv4)</strong> → <strong>Properties</strong> → <strong>Advanced...</strong></li>
+            <li>Bỏ tích <em>Automatic metric</em>, nhập <strong>Interface metric = <code>500</code></strong> → bấm <strong>OK</strong>.</li>
+          </ul>
+        </li>
+        <li>Mở trình duyệt vào thử <code>http://192.168.0.1</code> để chắc chắn máy tính đã thông mạng tới modem.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <span class="section-tag tag-setup">Phần A · Cài đặt từ đầu</span>
+      <h2>Bước 2: Mở khóa SSH &amp; cài Agent bằng ZTE U60Pro Manager</h2>
+      <ol>
+        <li>Mở <strong>ZTE U60Pro Manager</strong> → vào mục <strong>Modem preparation → Connection settings</strong>.</li>
+        <li><em>Không bấm nút <code>Connect</code> ở trên vội</em> (vì máy mới chưa có SSH key).</li>
+        <li>Bấm mở rộng dòng <strong>▸ Available connection methods</strong> → bấm mở rộng tiếp <strong>▸ Prepare SSH access</strong> ở ngay phía trên nút xanh <em>Perform preliminary modem preparation</em>.</li>
+        <li>Điền đầy đủ thông tin:
+          <ul>
+            <li><strong>Web interface password:</strong> mật khẩu đăng nhập trang quản trị <code>http://192.168.0.1</code> của modem.</li>
+            <li><strong>Agent / SSH password:</strong> mật khẩu mới bạn tự đặt cho Agent &amp; SSH.</li>
+            <li><strong>Backup-key suffix (optional):</strong> <strong>để trống</strong>.</li>
+          </ul>
+        </li>
+        <li>Bấm nút xanh <strong>Perform preliminary modem preparation</strong> và chờ app tự mở khóa ADB/SSH và cài Agent (modem có thể tự khởi động lại 1 lần).</li>
+        <li>Khi góc dưới bên trái hiện <code>● Connected · SSH</code> là thành công. <em>(Khuyến nghị: vào mục sao lưu trong app để tạo 1 bản backup trước khi tùy biến thêm).</em></li>
+      </ol>
+    </div>
+
+    <div class="card" id="setup-vpn">
+      <span class="section-tag tag-setup">Phần A · Cài đặt từ đầu</span>
+      <h2>Bước 3: Cài VPN &amp; nhập Link Sub VPN trên ZTE U60 Pro</h2>
+      <ol>
+        <li>Trong <strong>ZTE U60Pro Manager</strong>, bấm sang tab <strong>VPN</strong> ở menu bên trái.</li>
+        <li>Bấm nút <strong>Install / Update</strong> để cài nhân <strong>Mihomo</strong> và controller <code>zte-vpnctl</code> lên modem.</li>
+        <li>Đảm bảo tắt Mesh hoặc các proxy khác trên modem (nếu có) để tránh xung đột.</li>
+        <li><strong>Nhập Link Sub VPN (Subscription):</strong>
+          <ul>
+            <li>Dán <strong>link Sub VPN</strong> (<code>https://...</code>) hoặc link profile lẻ (<code>vless://...</code>) vào mục <strong>VPN</strong> trong app (hoặc tại Web Agent <code>http://192.168.0.1:8080</code>) rồi bấm <strong>Import / Refresh</strong>.</li>
+            <li>Khi dùng link Sub, toàn bộ danh sách server (VLESS/WebSocket/REALITY...) sẽ tự động tải về và có thể cập nhật lại bất cứ lúc nào mà không làm mất lựa chọn đang chạy.</li>
+          </ul>
+        </li>
+        <li>Chọn server mong muốn trong danh sách rồi bấm <strong>Activate</strong> (kích hoạt).</li>
+        <li>Ở lần bật đầu tiên, modem tự phát thêm Wi-Fi phụ tên <strong><code>ZTE-VPN</code></strong> (mật khẩu mặc định giống Wi-Fi chính tại thời điểm cài). Kết nối điện thoại/PC vào <code>ZTE-VPN</code> để sử dụng VPN ngay — <strong>ZTE U60 Pro chạy VPN rất tốt và ổn định</strong>, có sẵn kill-switch chống rò mạng, còn Wi-Fi chính vẫn đi mạng trực tiếp bình thường.</li>
+      </ol>
+      <div class="tip">
+        <strong>Mẹo dùng thêm:</strong>
+        <ul>
+          <li>Vào mục <strong>Launcher</strong> trong app để cài thêm trang <strong>VPN</strong> lên màn hình cảm ứng của U60 Pro — sau này chỉ cần vuốt màn hình modem để bật/tắt <code>WiFi with VPN</code> hoặc chuyển đổi giữa các server trong Sub VPN.</li>
+          <li>Ưu tiên kết nối băng tần <strong>5GHz</strong> của <code>ZTE-VPN</code> để đạt tốc độ cao và độ trễ thấp nhất.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PHẦN B: VỀ ZIN 100% -->
+    <div class="card" id="stock">
+      <span class="section-tag tag-stock">Phần B · Đưa máy về zin 100%</span>
+      <h2>Cách SSH &amp; xóa sạch dữ liệu cài thêm để về zin</h2>
+      <p>Trên ZTE U60 Pro, lệnh <strong>Factory Reset</strong> xóa cấu hình Wi-Fi, mật khẩu, <code>/etc/rc.local</code> và khóa lại SSH/ADB, nhưng <strong>không tự xóa thư mục đã chép vào <code>/data</code></strong>. Để sạch 100% cả trong lẫn ngoài, làm đúng thứ tự sau:</p>
+
+      <h3>1. Tắt VPN trước (nếu đang bật)</h3>
+      <p>Tắt Wi-Fi VPN (<code>ZTE-VPN</code>) trong app <strong>ZTE U60Pro Manager</strong> hoặc trực tiếp trên màn hình modem.</p>
+
+      <h3>2. Kết nối SSH từ Windows PowerShell</h3>
+      <p>Mở <strong>Windows PowerShell</strong> và chạy lệnh (nếu hỏi <code>yes/no/[fingerprint]</code> thì gõ <code>yes</code> rồi nhấn Enter):</p>
+      <div class="cmd-wrap">
+        <pre id="cmd1">ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" root@192.168.0.1</pre>
+        <button class="copy-btn" onclick="copyCmd('cmd1', this)">Copy</button>
+      </div>
+      <p>Lệnh dự phòng nếu gặp lỗi <code>Host key verification failed</code>:</p>
+      <div class="cmd-wrap">
+        <pre id="cmd2">ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL root@192.168.0.1</pre>
+        <button class="copy-btn" onclick="copyCmd('cmd2', this)">Copy</button>
+      </div>
+
+      <h3>3. Kiểm tra &amp; xóa sạch các mục cài thêm trong <code>/data</code></h3>
+      <div class="warn">
+        <strong>Cảnh báo an toàn:</strong> Tuyệt đối <strong>KHÔNG</strong> chạy <code>rm -rf /data/*</code> vì sẽ xóa mất thư mục hệ thống gốc của modem (<code>audio</code>, <code>data_ipa</code>, <code>data_qcmap</code>, <code>persist</code>, <code>vendor</code>...). Chỉ xóa đích danh các mục cài thêm.
+      </div>
+      <ol>
+        <li>Xem danh sách thư mục trong <code>/data</code>:
+          <div class="cmd-wrap">
+            <pre id="cmd3">ls -la /data</pre>
+            <button class="copy-btn" onclick="copyCmd('cmd3', this)">Copy</button>
+          </div>
+          Các mục do <em>ZTE U60Pro Manager</em> tạo ra gồm đúng 6 mục: <code>.zte-agent-salt</code>, <code>zte-agent</code>, <code>zte-dashboard-runtime</code>, <code>zte-imei-studio</code>, <code>zte-launcher</code>, <code>zte-vpn</code>.
+        </li>
+        <li>Chạy lệnh xóa sạch đúng 6 mục cài thêm:
+          <div class="cmd-wrap">
+            <pre id="cmd4">rm -rf /data/.zte-agent-salt /data/zte-agent /data/zte-dashboard-runtime /data/zte-imei-studio /data/zte-launcher /data/zte-vpn</pre>
+            <button class="copy-btn" onclick="copyCmd('cmd4', this)">Copy</button>
+          </div>
+        </li>
+        <li>Chạy lại <code>ls -la /data</code> để chắc chắn 6 mục trên đã biến mất và các thư mục hệ thống gốc vẫn còn nguyên vẹn.</li>
+        <li><strong>Thoát SSH:</strong> Nhấn <code>Ctrl + D</code> hoặc đóng cửa sổ PowerShell.</li>
+        <li><strong>Factory Reset:</strong> Truy cập <code>http://192.168.0.1</code> (hoặc thao tác trên màn hình cảm ứng của modem) → chọn <strong>Factory Reset</strong>. Sau khi máy khởi động lại xong, toàn bộ <code>/etc/rc.local</code>, Wi-Fi, mật khẩu và cổng SSH/ADB đều về zin 100%.</li>
+      </ol>
+    </div>
+
+    <footer>
+      Biên soạn &amp; phát hành bởi <strong>DUY NGUYÊN</strong> · Tài liệu hướng dẫn ZTE U60 Pro (MU5250)
+    </footer>
+  </div>
+
+  <script>
+    function copyCmd(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.innerText;
+        btn.innerText = 'Đã copy';
+        setTimeout(() => { btn.innerText = old; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
