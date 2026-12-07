@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DUY NGUYÊN · Sổ tay Setup &amp; Về zin ZTE U60 Pro (MU5250)</title>
+  <title>DUY NGUYÊN · Sổ tay Setup, Fix DNS &amp; Về zin ZTE U60 Pro (MU5250)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,19 +13,20 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --brand: #f59e0b;
-      --green: #34d399;
+      --green: #22c55e;
       --warn-bg: #451a03;
       --warn-border: #f59e0b;
       --tip-bg: #064e3b;
       --tip-border: #10b981;
+      --info-bg: rgba(56, 189, 248, 0.1);
       --code-bg: #020617;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 24px 16px 56px;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.65;
@@ -60,7 +61,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    h1 { color: var(--accent); margin: 0 0 6px; font-size: 1.75rem; }
+    h1 { color: var(--accent); margin: 0 0 6px; font-size: 1.75rem; line-height: 1.3; }
     .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.96rem; }
     h2 {
       color: #7dd3fc;
@@ -68,8 +69,24 @@
       font-size: 1.2rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    h3 { color: #bae6fd; margin: 16px 0 8px; font-size: 1.03rem; }
+    h3 { color: #bae6fd; margin: 18px 0 8px; font-size: 1.03rem; }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
     .nav {
       display: flex;
       flex-wrap: wrap;
@@ -85,6 +102,7 @@
       border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
     .nav a:hover { border-color: var(--accent); color: var(--accent); }
     .section-tag {
@@ -99,12 +117,13 @@
     }
     .tag-feat { background: #1e3a8a; color: #bfdbfe; }
     .tag-setup { background: #064e3b; color: #6ee7b7; }
+    .tag-dns { background: #0c4a6e; color: #7dd3fc; }
     .tag-stock { background: #4c1d95; color: #ddd6fe; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 20px 22px;
       margin-bottom: 18px;
     }
     .info-grid, .feat-grid {
@@ -138,38 +157,72 @@
       margin: 12px 0;
       color: #d1fae5;
     }
-    .cmd-wrap { position: relative; margin: 10px 0; }
-    pre {
-      background: var(--code-bg);
+    .callout {
+      background: var(--info-bg);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: #e0f2fe;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 10px 0 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 84px 12px 14px;
-      overflow-x: auto;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(51, 65, 85, 0.35);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    pre {
       margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
       color: #a5f3fc;
-      font-family: Consolas, "Cascadia Code", monospace;
-      font-size: 0.9rem;
+      font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
     }
     .copy-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
+      appearance: none;
       background: #0284c7;
       color: #fff;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.8rem;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .copy-btn:hover { background: #0369a1; }
-    ol, ul { padding-left: 20px; margin: 8px 0; }
+    .copy-btn.copied {
+      background: var(--green);
+      color: #052e16;
+    }
+    p { margin: 0 0 10px; }
+    ol, ul { padding-left: 20px; margin: 8px 0 12px; }
     li { margin-bottom: 7px; }
     code {
       background: var(--code-bg);
       padding: 2px 6px;
       border-radius: 4px;
-      font-family: Consolas, monospace;
+      font-family: Consolas, "Courier New", monospace;
       color: #7dd3fc;
       font-size: 0.9em;
     }
@@ -192,18 +245,18 @@
         <div class="brand-name">DUY NGUYÊN</div>
         <div style="font-size:0.85rem;color:#cbd5e1;">Giải pháp tối ưu &amp; làm chủ bộ phát 5G ZTE U60 Pro</div>
       </div>
-      <div class="brand-badge">ZTE U60 Pro (MU5250) · VPN &amp; Pro Tools</div>
+      <div class="brand-badge">ZTE U60 Pro (MU5250) · VPN, Fix DNS &amp; Pro Tools</div>
     </div>
 
-    <h1>Sổ tay Setup ZTE U60Pro Manager &amp; Về zin ZTE U60 Pro</h1>
-    <p class="subtitle">Hướng dẫn cài đặt trọn bộ công cụ mở rộng, nhập link Sub VPN chạy mượt trên ZTE U60 Pro và quy trình đưa máy về zin 100%.</p>
+    <h1>Sổ tay Setup, Fix DNS VPN &amp; Về zin ZTE U60 Pro</h1>
+    <p class="subtitle">Hướng dẫn trọn bộ cài đặt ZTE U60Pro Manager, nhập link Sub VPN, Fix DNS VLESS (Domain) cho SIM gói nền 4G/5G và quy trình đưa máy về zin 100%.</p>
 
     <div class="nav">
       <a href="#features">Tính năng nổi bật</a>
       <a href="#info">Thông tin máy</a>
-      <a href="#setup-1">Phần A: Setup từ đầu</a>
-      <a href="#setup-vpn">Nhập Sub VPN</a>
-      <a href="#stock">Phần B: Xóa sạch về zin 100%</a>
+      <a href="#setup-1">Phần A: Setup &amp; VPN</a>
+      <a href="#fix-dns">Phần B: Fix DNS gói nền 4G/5G</a>
+      <a href="#stock">Phần C: Xóa sạch về zin 100%</a>
     </div>
 
     <!-- TÍNH NĂNG NỔI BẬT -->
@@ -313,13 +366,132 @@
         <ul>
           <li>Vào mục <strong>Launcher</strong> trong app để cài thêm trang <strong>VPN</strong> lên màn hình cảm ứng của U60 Pro — sau này chỉ cần vuốt màn hình modem để bật/tắt <code>WiFi with VPN</code> hoặc chuyển đổi giữa các server trong Sub VPN.</li>
           <li>Ưu tiên kết nối băng tần <strong>5GHz</strong> của <code>ZTE-VPN</code> để đạt tốc độ cao và độ trễ thấp nhất.</li>
+          <li>Nếu bạn dùng <strong>SIM gói nền 4G/5G (0 MB data chính)</strong> và gặp lỗi dùng Domain / Link Sub không tự kết nối được nếu thiếu data mồi, hãy làm tiếp <strong><a class="ext" href="#fix-dns">Phần B: Fix DNS</a></strong> bên dưới.</li>
         </ul>
       </div>
     </div>
 
-    <!-- PHẦN B: VỀ ZIN 100% -->
+    <!-- PHẦN B: FIX DNS VLESS (DOMAIN) CHO SIM GÓI NỀN 4G/5G -->
+    <div class="card" id="fix-dns">
+      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
+      <h2><span class="step-num">i</span> Fix DNS VLESS (Domain) cho SIM gói nền 4G/5G — Nguyên nhân</h2>
+      <p>
+        Khắc phục lỗi dùng IP chạy ngay nhưng dùng <strong>Domain / Link Sub</strong> cần có data mồi mới chạy được trên bộ VPN Mihomo của ZTE U60 Pro.
+      </p>
+      <p>
+        Bộ VPN trong repo <code>SadykovIV/ZTE_U60Pro</code> đang gắn cứng
+        <code>"proxy-server-nameserver": ["https://1.1.1.1/dns-query"]</code> trong file
+        <code>/data/zte-vpn/config.json</code>:
+      </p>
+      <ul>
+        <li>Trên SIM gói nền 4G/5G (0 MB data chính), nhà mạng chặn kết nối HTTPS trực tiếp tới <code>1.1.1.1:443</code> trước khi VPN kết nối → không phân giải được domain server VPN.</li>
+        <li>Đổi <code>proxy-server-nameserver</code> sang <code>["system"]</code> giúp Mihomo dùng DNS nhà mạng có sẵn trong <code>/etc/resolv.conf</code> (giống v2rayNG / Shadowrocket) → chạy thẳng không cần data mồi.</li>
+        <li>Mọi truy vấn DNS duyệt web của thiết bị (<code>nameserver: ["https://1.1.1.1/dns-query#VPN"]</code>) vẫn đi hoàn toàn trong VPN, không bị rò rỉ DNS.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
+      <h2><span class="step-num">1</span> Kết nối SSH vào ZTE U60 Pro (PowerShell trên Windows)</h2>
+      <p>Mở <strong>Windows PowerShell</strong> (khi máy tính đã kết nối với ZTE U60 Pro), dán lệnh sau:</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>PowerShell</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL root@192.168.0.1</code></pre>
+      </div>
+      <p>Khi hiện dấu nhắc <code>root@OpenWrt:~#</code> là đã vào thành công.</p>
+    </div>
+
+    <div class="card">
+      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
+      <h2><span class="step-num">2</span> Cài dịch vụ tự động Fix DNS (khuyên dùng)</h2>
+      <p>
+        Dán toàn bộ đoạn lệnh sau vào cửa sổ SSH. Dịch vụ <code>zte_vpn_dnsfix</code> sẽ tự chạy nền,
+        tự khởi động cùng máy và <strong>tự động vá lại DNS sau 3–4 giây mỗi khi bạn đổi server hoặc đổi link sub mới</strong>:
+      </p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>SSH (root@OpenWrt:~#)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>cat &lt;&lt; 'EOF' &gt; /data/zte-vpn-dnsfix.sh
+#!/bin/sh
+CFG=/data/zte-vpn/config.json
+while true; do
+    if [ -f "$CFG" ] &amp;&amp; [ ! -e /data/zte-vpn/transaction ] &amp;&amp; grep -q '"proxy-server-nameserver":\["https://1.1.1.1/dns-query"\]' "$CFG"; then
+        sleep 1
+        if [ -f "$CFG" ] &amp;&amp; [ ! -e /data/zte-vpn/transaction ] &amp;&amp; grep -q '"proxy-server-nameserver":\["https://1.1.1.1/dns-query"\]' "$CFG"; then
+            sed -i 's|"proxy-server-nameserver":\[[^]]*\]|"proxy-server-nameserver":["system"]|g' "$CFG"
+            /etc/init.d/zte_vpn restart &gt;/dev/null 2&gt;&amp;1
+        fi
+    fi
+    sleep 2
+done
+EOF
+chmod +x /data/zte-vpn-dnsfix.sh
+
+cat &lt;&lt; 'EOF' &gt; /etc/init.d/zte_vpn_dnsfix
+#!/bin/sh /etc/rc.common
+USE_PROCD=1
+START=99
+STOP=10
+start_service() {
+    procd_open_instance
+    procd_set_param command /bin/sh /data/zte-vpn-dnsfix.sh
+    procd_set_param respawn
+    procd_close_instance
+}
+EOF
+chmod +x /etc/init.d/zte_vpn_dnsfix
+/etc/init.d/zte_vpn_dnsfix enable
+/etc/init.d/zte_vpn_dnsfix start
+grep -q 'zte_vpn_dnsfix' /etc/rc.local || sed -i '/^exit 0/i /etc/init.d/zte_vpn_dnsfix start' /etc/rc.local</code></pre>
+      </div>
+      <div class="callout">
+        <strong>An toàn tuyệt đối:</strong> Script nằm ngoài thư mục <code>/data/zte-vpn/</code> và chỉ sửa đúng file cấu hình runtime <code>config.json</code>, không động vào <code>vpnctl</code>, <code>manager.sh</code> hay <code>service.sh</code> nên không bao giờ lỗi kiểm tra toàn vẹn (integrity).
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
+      <h2><span class="step-num">3</span> Kiểm tra trạng thái &amp; Gỡ script Fix DNS</h2>
+      <p>Chạy các lệnh sau để xác nhận dịch vụ đang chạy và DNS đã chuyển sang <code>["system"]</code>:</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>SSH (root@OpenWrt:~#)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>ps | grep dnsfix
+grep -o '"proxy-server-nameserver":\[[^]]*\]' /data/zte-vpn/config.json</code></pre>
+      </div>
+      <p>Nếu muốn xem DNS nhà mạng SIM đang cấp và log của Mihomo khi cần kiểm tra lỗi:</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>SSH (root@OpenWrt:~#)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>cat /etc/resolv.conf
+tail -n 20 /data/zte-vpn/core.log</code></pre>
+      </div>
+
+      <h3>Gỡ sạch script Fix DNS (trước khi cập nhật hoặc gỡ bộ VPN)</h3>
+      <div class="warn">
+        Khi tác giả repo <code>SadykovIV/ZTE_U60Pro</code> ra bản cập nhật mới hoặc bạn muốn gỡ bộ VPN, hãy chạy lệnh dưới đây để xóa sạch script phụ:
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>SSH (root@OpenWrt:~#)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>/etc/init.d/zte_vpn_dnsfix stop &amp;&amp; /etc/init.d/zte_vpn_dnsfix disable &amp;&amp; rm -f /etc/init.d/zte_vpn_dnsfix /data/zte-vpn-dnsfix.sh &amp;&amp; sed -i '/zte_vpn_dnsfix/d' /etc/rc.local</code></pre>
+      </div>
+    </div>
+
+    <!-- PHẦN C: VỀ ZIN 100% -->
     <div class="card" id="stock">
-      <span class="section-tag tag-stock">Phần B · Đưa máy về zin 100%</span>
+      <span class="section-tag tag-stock">Phần C · Đưa máy về zin 100%</span>
       <h2>Cách SSH &amp; xóa sạch dữ liệu cài thêm để về zin</h2>
       <p>Trên ZTE U60 Pro, lệnh <strong>Factory Reset</strong> xóa cấu hình Wi-Fi, mật khẩu, <code>/etc/rc.local</code> và khóa lại SSH/ADB, nhưng <strong>không tự xóa thư mục đã chép vào <code>/data</code></strong>. Để sạch 100% cả trong lẫn ngoài, làm đúng thứ tự sau:</p>
 
@@ -328,14 +500,20 @@
 
       <h3>2. Kết nối SSH từ Windows PowerShell</h3>
       <p>Mở <strong>Windows PowerShell</strong> và chạy lệnh (nếu hỏi <code>yes/no/[fingerprint]</code> thì gõ <code>yes</code> rồi nhấn Enter):</p>
-      <div class="cmd-wrap">
-        <pre id="cmd1">ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" root@192.168.0.1</pre>
-        <button class="copy-btn" onclick="copyCmd('cmd1', this)">Copy</button>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>PowerShell</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" root@192.168.0.1</code></pre>
       </div>
       <p>Lệnh dự phòng nếu gặp lỗi <code>Host key verification failed</code>:</p>
-      <div class="cmd-wrap">
-        <pre id="cmd2">ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL root@192.168.0.1</pre>
-        <button class="copy-btn" onclick="copyCmd('cmd2', this)">Copy</button>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>PowerShell</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>ssh -p 2222 -i "$env:LOCALAPPDATA\ZTE IMEI Studio\SSH\id_ed25519" -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL root@192.168.0.1</code></pre>
       </div>
 
       <h3>3. Kiểm tra &amp; xóa sạch các mục cài thêm trong <code>/data</code></h3>
@@ -344,37 +522,74 @@
       </div>
       <ol>
         <li>Xem danh sách thư mục trong <code>/data</code>:
-          <div class="cmd-wrap">
-            <pre id="cmd3">ls -la /data</pre>
-            <button class="copy-btn" onclick="copyCmd('cmd3', this)">Copy</button>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>SSH (root@OpenWrt:~#)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>ls -la /data</code></pre>
           </div>
-          Các mục do <em>ZTE U60Pro Manager</em> tạo ra gồm đúng 6 mục: <code>.zte-agent-salt</code>, <code>zte-agent</code>, <code>zte-dashboard-runtime</code>, <code>zte-imei-studio</code>, <code>zte-launcher</code>, <code>zte-vpn</code>.
+          Các mục do <em>ZTE U60Pro Manager</em> tạo ra gồm đúng 6 mục: <code>.zte-agent-salt</code>, <code>zte-agent</code>, <code>zte-dashboard-runtime</code>, <code>zte-imei-studio</code>, <code>zte-launcher</code>, <code>zte-vpn</code> (cộng thêm <code>zte-vpn-dnsfix.sh</code> nếu bạn đã cài script Fix DNS ở Phần B).
         </li>
-        <li>Chạy lệnh xóa sạch đúng 6 mục cài thêm:
-          <div class="cmd-wrap">
-            <pre id="cmd4">rm -rf /data/.zte-agent-salt /data/zte-agent /data/zte-dashboard-runtime /data/zte-imei-studio /data/zte-launcher /data/zte-vpn</pre>
-            <button class="copy-btn" onclick="copyCmd('cmd4', this)">Copy</button>
+        <li>Nếu có cài dịch vụ Fix DNS ở Phần B, dừng và gỡ trước:
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>SSH (root@OpenWrt:~#)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>/etc/init.d/zte_vpn_dnsfix stop &amp;&amp; /etc/init.d/zte_vpn_dnsfix disable &amp;&amp; rm -f /etc/init.d/zte_vpn_dnsfix /data/zte-vpn-dnsfix.sh &amp;&amp; sed -i '/zte_vpn_dnsfix/d' /etc/rc.local</code></pre>
           </div>
         </li>
-        <li>Chạy lại <code>ls -la /data</code> để chắc chắn 6 mục trên đã biến mất và các thư mục hệ thống gốc vẫn còn nguyên vẹn.</li>
+        <li>Chạy lệnh xóa sạch đúng 6 mục cài thêm của Manager:
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>SSH (root@OpenWrt:~#)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>rm -rf /data/.zte-agent-salt /data/zte-agent /data/zte-dashboard-runtime /data/zte-imei-studio /data/zte-launcher /data/zte-vpn</code></pre>
+          </div>
+        </li>
+        <li>Chạy lại <code>ls -la /data</code> để chắc chắn các mục trên đã biến mất và các thư mục hệ thống gốc vẫn còn nguyên vẹn.</li>
         <li><strong>Thoát SSH:</strong> Nhấn <code>Ctrl + D</code> hoặc đóng cửa sổ PowerShell.</li>
         <li><strong>Factory Reset:</strong> Truy cập <code>http://192.168.0.1</code> (hoặc thao tác trên màn hình cảm ứng của modem) → chọn <strong>Factory Reset</strong>. Sau khi máy khởi động lại xong, toàn bộ <code>/etc/rc.local</code>, Wi-Fi, mật khẩu và cổng SSH/ADB đều về zin 100%.</li>
       </ol>
     </div>
 
     <footer>
-      Biên soạn &amp; phát hành bởi <strong>DUY NGUYÊN</strong> · Tài liệu hướng dẫn ZTE U60 Pro (MU5250)
+      Biên soạn &amp; phát hành bởi <strong>DUY NGUYÊN</strong> · Tài liệu hướng dẫn ZTE U60 Pro (MU5250 · Fly B27) — Mở offline bằng mọi trình duyệt
     </footer>
   </div>
 
   <script>
-    function copyCmd(id, btn) {
-      const text = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const old = btn.innerText;
-        btn.innerText = 'Đã copy';
-        setTimeout(() => { btn.innerText = old; }, 1500);
-      });
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre code');
+      const text = pre.innerText;
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = 'Đã copy!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
     }
   </script>
 </body>
