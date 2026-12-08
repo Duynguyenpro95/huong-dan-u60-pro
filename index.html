@@ -255,7 +255,7 @@
       <a href="#features">Tính năng nổi bật</a>
       <a href="#info">Thông tin máy</a>
       <a href="#setup-1">Phần A: Setup &amp; VPN</a>
-      <a href="#fix-dns">Phần B: Fix DNS gói nền 4G/5G</a>
+      <a href="#fix-dns">Phần B: Fix DNS &amp; VPN toàn LAN</a>
       <a href="#stock">Phần C: Xóa sạch về zin 100%</a>
     </div>
 
@@ -405,15 +405,17 @@
     </div>
 
     <div class="card">
-      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
-      <h2><span class="step-num">2</span> Cài dịch vụ tự động Fix DNS (khuyên dùng)</h2>
+      <span class="section-tag tag-dns">Phần B · Fix DNS &amp; VPN toàn LAN</span>
+      <h2><span class="step-num">2</span> Cài dịch vụ tự động Fix DNS (chọn 1 trong 2 bản)</h2>
       <p>
-        Dán toàn bộ đoạn lệnh sau vào cửa sổ SSH. Dịch vụ <code>zte_vpn_dnsfix</code> sẽ tự chạy nền,
-        tự khởi động cùng máy và <strong>tự động vá lại DNS sau 3–4 giây mỗi khi bạn đổi server hoặc đổi link sub mới</strong>:
+        Dán toàn bộ đoạn lệnh của <strong>1 trong 2 bản</strong> dưới đây vào cửa sổ SSH. Dịch vụ <code>zte_vpn_dnsfix</code> sẽ tự chạy nền,
+        tự khởi động cùng máy và <strong>tự động vá lại DNS sau vài giây mỗi khi bạn đổi server hoặc đổi link sub mới</strong>.
       </p>
+
+      <h3>Tùy chọn 2A · Chỉ Fix DNS (VPN chỉ chạy trên Wi-Fi phụ <code>ZTE-VPN</code>, Wi-Fi chính đi mạng thường)</h3>
       <div class="code-wrap">
         <div class="code-header">
-          <span>SSH (root@OpenWrt:~#)</span>
+          <span>SSH (root@OpenWrt:~#) · Chỉ Fix DNS</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre><code>cat &lt;&lt; 'EOF' &gt; /data/zte-vpn-dnsfix.sh
@@ -449,22 +451,128 @@ chmod +x /etc/init.d/zte_vpn_dnsfix
 /etc/init.d/zte_vpn_dnsfix start
 grep -q 'zte_vpn_dnsfix' /etc/rc.local || sed -i '/^exit 0/i /etc/init.d/zte_vpn_dnsfix start' /etc/rc.local</code></pre>
       </div>
+
+      <h3>Tùy chọn 2B · Fix DNS + Bật VPN cho cả Wi-Fi chính, USB-C &amp; Ethernet (<code>br-lan</code>)</h3>
+      <p>
+        Tự động vá DNS gói nền <strong>đồng thời</strong> đẩy toàn bộ thiết bị kết nối qua <strong>Wi-Fi chính, USB-C và Ethernet</strong> đi qua VPN (<code>zvpn-tun</code>), tự gỡ rule khi bạn tắt VPN và vẫn giữ nguyên SSH / Web UI <code>192.168.0.1</code>:
+      </p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>SSH (root@OpenWrt:~#) · Fix DNS + VPN toàn LAN</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>cat &lt;&lt; 'EOF' &gt; /data/zte-vpn-dnsfix.sh
+#!/bin/sh
+CFG=/data/zte-vpn/config.json
+
+apply_lan() {
+    echo 0 &gt; /proc/sys/net/ipv4/conf/br-lan/rp_filter 2&gt;/dev/null || true
+
+    if ! iptables -w 5 -C FORWARD -j ZVPN_LAN_FW 2&gt;/dev/null; then
+        iptables -w 5 -N ZVPN_LAN_FW 2&gt;/dev/null || iptables -w 5 -F ZVPN_LAN_FW
+        iptables -w 5 -A ZVPN_LAN_FW -i br-lan -o zvpn-tun -j ACCEPT
+        iptables -w 5 -A ZVPN_LAN_FW -i zvpn-tun -o br-lan -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+        iptables -w 5 -I FORWARD 1 -j ZVPN_LAN_FW
+    fi
+
+    if ! iptables -w 5 -t mangle -C PREROUTING -j ZVPN_LAN_PRE 2&gt;/dev/null; then
+        iptables -w 5 -t mangle -N ZVPN_LAN_PRE 2&gt;/dev/null || iptables -w 5 -t mangle -F ZVPN_LAN_PRE
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p udp --dport 67 -j RETURN
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p udp --dport 53 -j MARK --set-xmark 0x40000000/0x40000000
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p udp --dport 53 -j RETURN
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p tcp --dport 53 -j MARK --set-xmark 0x40000000/0x40000000
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p tcp --dport 53 -j RETURN
+        for cidr in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 240.0.0.0/4; do
+            iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -d "$cidr" -j RETURN
+        done
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p tcp -j MARK --set-xmark 0x40000000/0x40000000
+        iptables -w 5 -t mangle -A ZVPN_LAN_PRE -i br-lan -p udp -j MARK --set-xmark 0x40000000/0x40000000
+        iptables -w 5 -t mangle -I PREROUTING 1 -j ZVPN_LAN_PRE
+    fi
+
+    if ! iptables -w 5 -t nat -C PREROUTING -j ZVPN_LAN_DNS 2&gt;/dev/null; then
+        iptables -w 5 -t nat -N ZVPN_LAN_DNS 2&gt;/dev/null || iptables -w 5 -t nat -F ZVPN_LAN_DNS
+        iptables -w 5 -t nat -A ZVPN_LAN_DNS -i br-lan -p udp --dport 53 -j DNAT --to-destination 1.1.1.1:53
+        iptables -w 5 -t nat -A ZVPN_LAN_DNS -i br-lan -p tcp --dport 53 -j DNAT --to-destination 1.1.1.1:53
+        iptables -w 5 -t nat -I PREROUTING 1 -j ZVPN_LAN_DNS
+    fi
+
+    ip6tables -w 5 -C FORWARD -i br-lan -j DROP 2&gt;/dev/null || ip6tables -w 5 -I FORWARD 1 -i br-lan -j DROP
+}
+
+remove_lan() {
+    while iptables -w 5 -D FORWARD -j ZVPN_LAN_FW 2&gt;/dev/null; do :; done
+    iptables -w 5 -F ZVPN_LAN_FW 2&gt;/dev/null || true
+    iptables -w 5 -X ZVPN_LAN_FW 2&gt;/dev/null || true
+
+    while iptables -w 5 -t mangle -D PREROUTING -j ZVPN_LAN_PRE 2&gt;/dev/null; do :; done
+    iptables -w 5 -t mangle -F ZVPN_LAN_PRE 2&gt;/dev/null || true
+    iptables -w 5 -t mangle -X ZVPN_LAN_PRE 2&gt;/dev/null || true
+
+    while iptables -w 5 -t nat -D PREROUTING -j ZVPN_LAN_DNS 2&gt;/dev/null; do :; done
+    iptables -w 5 -t nat -F ZVPN_LAN_DNS 2&gt;/dev/null || true
+    iptables -w 5 -t nat -X ZVPN_LAN_DNS 2&gt;/dev/null || true
+
+    while ip6tables -w 5 -D FORWARD -i br-lan -j DROP 2&gt;/dev/null; do :; done
+}
+
+while true; do
+    if [ -f "$CFG" ] &amp;&amp; [ ! -e /data/zte-vpn/transaction ] &amp;&amp; [ ! -e /data/zte-vpn/transaction.preparing ]; then
+        if grep -q '"proxy-server-nameserver":\["https://1.1.1.1/dns-query"\]' "$CFG" || grep -q '"dns-hijack":\[\]' "$CFG"; then
+            sleep 2
+            if [ -f "$CFG" ] &amp;&amp; [ ! -e /data/zte-vpn/transaction ] &amp;&amp; [ ! -e /data/zte-vpn/transaction.preparing ]; then
+                sed -i 's|"proxy-server-nameserver":\[[^]]*\]|"proxy-server-nameserver":["system"]|g; s|"dns-hijack":\[\]|"dns-hijack":["any:53","tcp://any:53"]|g' "$CFG"
+                /etc/init.d/zte_vpn restart &gt;/dev/null 2&gt;&amp;1
+            fi
+        fi
+    fi
+
+    if [ -e /sys/class/net/zvpn-tun ] &amp;&amp; ip route show table 19090 2&gt;/dev/null | grep -q 'zvpn-tun'; then
+        apply_lan
+    else
+        remove_lan
+    fi
+    sleep 3
+done
+EOF
+chmod +x /data/zte-vpn-dnsfix.sh
+
+cat &lt;&lt; 'EOF' &gt; /etc/init.d/zte_vpn_dnsfix
+#!/bin/sh /etc/rc.common
+USE_PROCD=1
+START=99
+STOP=10
+start_service() {
+    procd_open_instance
+    procd_set_param command /bin/sh /data/zte-vpn-dnsfix.sh
+    procd_set_param respawn
+    procd_close_instance
+}
+EOF
+chmod +x /etc/init.d/zte_vpn_dnsfix
+/etc/init.d/zte_vpn_dnsfix enable
+/etc/init.d/zte_vpn_dnsfix restart
+grep -q 'zte_vpn_dnsfix' /etc/rc.local || sed -i '/^exit 0/i /etc/init.d/zte_vpn_dnsfix start' /etc/rc.local</code></pre>
+      </div>
+
       <div class="callout">
-        <strong>An toàn tuyệt đối:</strong> Script nằm ngoài thư mục <code>/data/zte-vpn/</code> và chỉ sửa đúng file cấu hình runtime <code>config.json</code>, không động vào <code>vpnctl</code>, <code>manager.sh</code> hay <code>service.sh</code> nên không bao giờ lỗi kiểm tra toàn vẹn (integrity).
+        <strong>An toàn tuyệt đối:</strong> Script nằm ngoài thư mục <code>/data/zte-vpn/</code> và chỉ sửa đúng file cấu hình runtime <code>config.json</code>, không động vào <code>vpnctl</code>, <code>manager.sh</code> hay <code>service.sh</code> nên không bao giờ lỗi kiểm tra toàn vẹn (integrity) và không sinh thêm file rác trong <code>/data</code>.
       </div>
     </div>
 
     <div class="card">
-      <span class="section-tag tag-dns">Phần B · Fix DNS gói nền 4G/5G</span>
-      <h2><span class="step-num">3</span> Kiểm tra trạng thái &amp; Gỡ script Fix DNS</h2>
-      <p>Chạy các lệnh sau để xác nhận dịch vụ đang chạy và DNS đã chuyển sang <code>["system"]</code>:</p>
+      <span class="section-tag tag-dns">Phần B · Fix DNS &amp; VPN toàn LAN</span>
+      <h2><span class="step-num">3</span> Kiểm tra trạng thái &amp; Gỡ script</h2>
+      <p>Chạy các lệnh sau để xác nhận dịch vụ đang chạy, DNS đã chuyển sang <code>["system"]</code> (và <code>dns-hijack</code> + bộ đếm gói LAN nếu dùng Tùy chọn 2B):</p>
       <div class="code-wrap">
         <div class="code-header">
           <span>SSH (root@OpenWrt:~#)</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
-        <pre><code>ps | grep dnsfix
-grep -o '"proxy-server-nameserver":\[[^]]*\]' /data/zte-vpn/config.json</code></pre>
+        <pre><code>ps | grep zte-vpn-dnsfix
+grep -o '"proxy-server-nameserver":\[[^]]*\]' /data/zte-vpn/config.json
+grep -o '"dns-hijack":\[[^]]*\]' /data/zte-vpn/config.json
+iptables -L ZVPN_LAN_FW -vn 2&gt;/dev/null</code></pre>
       </div>
       <p>Nếu muốn xem DNS nhà mạng SIM đang cấp và log của Mihomo khi cần kiểm tra lỗi:</p>
       <div class="code-wrap">
@@ -476,16 +584,16 @@ grep -o '"proxy-server-nameserver":\[[^]]*\]' /data/zte-vpn/config.json</code></
 tail -n 20 /data/zte-vpn/core.log</code></pre>
       </div>
 
-      <h3>Gỡ sạch script Fix DNS (trước khi cập nhật hoặc gỡ bộ VPN)</h3>
+      <h3>Gỡ sạch script Fix DNS / VPN toàn LAN (chuẩn nhất, tự xả sạch RAM)</h3>
       <div class="warn">
-        Khi tác giả repo <code>SadykovIV/ZTE_U60Pro</code> ra bản cập nhật mới hoặc bạn muốn gỡ bộ VPN, hãy chạy lệnh dưới đây để xóa sạch script phụ:
+        Khi tác giả repo <code>SadykovIV/ZTE_U60Pro</code> ra bản cập nhật mới hoặc bạn muốn gỡ script phụ, hãy chạy lệnh 1 dòng dưới đây (máy sẽ tự khởi động lại để xả sạch toàn bộ rule trên RAM):
       </div>
       <div class="code-wrap">
         <div class="code-header">
           <span>SSH (root@OpenWrt:~#)</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
-        <pre><code>/etc/init.d/zte_vpn_dnsfix stop &amp;&amp; /etc/init.d/zte_vpn_dnsfix disable &amp;&amp; rm -f /etc/init.d/zte_vpn_dnsfix /data/zte-vpn-dnsfix.sh &amp;&amp; sed -i '/zte_vpn_dnsfix/d' /etc/rc.local</code></pre>
+        <pre><code>/etc/init.d/zte_vpn_dnsfix stop &amp;&amp; /etc/init.d/zte_vpn_dnsfix disable &amp;&amp; rm -f /etc/init.d/zte_vpn_dnsfix /data/zte-vpn-dnsfix.sh &amp;&amp; sed -i '/zte_vpn_dnsfix/d' /etc/rc.local &amp;&amp; reboot</code></pre>
       </div>
     </div>
 
