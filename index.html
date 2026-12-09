@@ -467,6 +467,7 @@ CFG=/data/zte-vpn/config.json
 
 apply_lan() {
     echo 0 &gt; /proc/sys/net/ipv4/conf/br-lan/rp_filter 2&gt;/dev/null || true
+    echo 1 &gt; /proc/sys/net/ipv6/conf/br-lan/disable_ipv6 2&gt;/dev/null || true
 
     if ! iptables -w 5 -C FORWARD -j ZVPN_LAN_FW 2&gt;/dev/null; then
         iptables -w 5 -N ZVPN_LAN_FW 2&gt;/dev/null || iptables -w 5 -F ZVPN_LAN_FW
@@ -497,10 +498,13 @@ apply_lan() {
         iptables -w 5 -t nat -I PREROUTING 1 -j ZVPN_LAN_DNS
     fi
 
-    ip6tables -w 5 -C FORWARD -i br-lan -j DROP 2&gt;/dev/null || ip6tables -w 5 -I FORWARD 1 -i br-lan -j DROP
+    while ip6tables -w 5 -D FORWARD -i br-lan -j DROP 2&gt;/dev/null; do :; done
+    ip6tables -w 5 -C FORWARD -i br-lan -j REJECT 2&gt;/dev/null || ip6tables -w 5 -I FORWARD 1 -i br-lan -j REJECT
 }
 
 remove_lan() {
+    echo 0 &gt; /proc/sys/net/ipv6/conf/br-lan/disable_ipv6 2&gt;/dev/null || true
+
     while iptables -w 5 -D FORWARD -j ZVPN_LAN_FW 2&gt;/dev/null; do :; done
     iptables -w 5 -F ZVPN_LAN_FW 2&gt;/dev/null || true
     iptables -w 5 -X ZVPN_LAN_FW 2&gt;/dev/null || true
@@ -513,6 +517,7 @@ remove_lan() {
     iptables -w 5 -t nat -F ZVPN_LAN_DNS 2&gt;/dev/null || true
     iptables -w 5 -t nat -X ZVPN_LAN_DNS 2&gt;/dev/null || true
 
+    while ip6tables -w 5 -D FORWARD -i br-lan -j REJECT 2&gt;/dev/null; do :; done
     while ip6tables -w 5 -D FORWARD -i br-lan -j DROP 2&gt;/dev/null; do :; done
 }
 
